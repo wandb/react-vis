@@ -26,15 +26,19 @@ Want to make sure your PR gets a speedy review and a quick merge? Here are some 
 
 ## Releases
 
-Declaring formal releases requires peer review.
-
- - A reviewer of a pull request should recommend a new version number (patch, minor or major).
- - Once your change is merged feel free to bump the version as recommended by the reviewer.
- - A new version number should not be cut without peer review unless done by the project maintainer.
+Releases are published to W&B's Artifactory npm registry as `@wandb/react-vis`.
+Publishing is automated by `.github/workflows/publish.yml`, which runs when a
+GitHub Release is published. Declaring a formal release still requires peer
+review, and a reviewer should recommend the new version number (patch, minor or
+major).
 
 ### Cutting a new version
 
- - Get your branch merged on master
- - Run `npm version major` or `npm version minor` or `npm version patch`
- - `git push origin master --tags`
- - If you are a project owner, then `npm publish`
+ - Get your change merged to `main`.
+ - Bump `version` in `packages/react-vis/package.json` on `main` (as recommended
+   by the reviewer).
+ - Publish a GitHub Release from `main` with a tag matching the new version
+   (e.g. `v1.14.2`).
+ - The workflow builds the package, sets its name to `@wandb/react-vis`, and
+   publishes it to Artifactory. Published versions cannot be overwritten, so do
+   not reuse a tag.
