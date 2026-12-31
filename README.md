@@ -3,24 +3,22 @@ Wandb fork
 
 This is a wandb fork of react-vis as of now, to patch issues with canvas mode.
 
-# To Deploy
+# Releasing
 
-Make sure you have previously bumped the version on the `main` branch.
+Releases are published automatically to W&B's Artifactory npm registry as
+`@wandb/react-vis` by `.github/workflows/publish.yml` when a GitHub Release is
+published.
 
-```bash
-n 10.20.1
-cd packages/react-vis
-yarn && yarn build
-rm -rf node_modules
-mkdir -p /tmp/release-react-vis
-mv * /tmp/release-react-vis
-cd ../../
-git checkout . && git checkout release
-rsync -a /tmp/release-react-vis/* .
-rm -rf /tmp/release-reaact-vis
-git commit -am "Release vX.Y.Z"
-git push origin release
-```
+1. Bump `version` in `packages/react-vis/package.json` on `main` and merge it.
+2. Cut a GitHub Release from `main` with a tag matching the new version
+   (e.g. `v1.14.2`).
+3. The workflow builds `packages/react-vis`, sets the published name to
+   `@wandb/react-vis`, and publishes to Artifactory under the `latest` tag.
+   Published versions cannot be overwritten, so never reuse a tag.
+
+Install it from the `wb-npm` registry:
+
+    npm install @wandb/react-vis
 
 
 <p align="right">

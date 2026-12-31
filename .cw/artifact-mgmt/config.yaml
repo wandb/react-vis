@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://acp.devx.us-west.core-services.ingress.coreweave.com/v1/schema.json
+---
+apiVersion: artifacts.devx.coreweave.com/v1
+kind: ArtifactRepositoryConfig
+spec:
+  owner:
+    team: wandb/frontend-reviewers
+  providers:
+    artifactory:
+      repositories:
+        npm:
+          prod:
+            visibility: internal
+          dev:
+            visibility: internal

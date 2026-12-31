@@ -1,0 +1,46 @@
+name: Publish Package
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - name: Require a release cut from main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: yarn install --frozen-lockfile --ignore-scripts --ignore-engines
+      - run: yarn --cwd packages/react-vis build
+      - name: Set package name and version
+        working-directory: packages/react-vis
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: npm pkg set name=@wandb/react-vis version="${TAG#v}"
+      - id: jfrog
+        uses: jfrog/setup-jfrog-cli@6675b0cafba62cbd35fa7ea400b8add57b450719 # v5.3.7
+        env:
+          JF_URL: https://coreweave.jfrog.io
+          JF_PROJECT: wb
+        with:
+          oidc-provider-name: wandb-acp-github-oidc
+          oidc-audience: wandb-gha
+      - name: Publish
+        working-directory: packages/react-vis
+        env:
+          NPM_TOKEN: ${{ steps.jfrog.outputs.oidc-token }}
+          REPOSITORY: ${{ vars.ARTIFACTORY_NPM_PROD_REPOSITORY }}
+          NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/publish.npmrc
+        run: |
+          registry="https://coreweave.jfrog.io/artifactory/api/npm/${REPOSITORY:?not provisioned}/"
+          printf '//%s:_authToken=${NPM_TOKEN}\n' "${registry#https://}" > "$NPM_CONFIG_USERCONFIG"
+          npm publish --ignore-scripts --tag latest --registry "$registry" "--@wandb:registry=$registry"
